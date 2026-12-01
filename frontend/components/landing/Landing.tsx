@@ -4,7 +4,7 @@
 // screens from the product (synthetic data). Structure after the B2B "digital worker" pattern:
 // hero with the pipeline, what it takes off the desk, a step-through of a real case, the
 // agent's capabilities, the principle (the broker decides), the film, and one call to action.
-// No customer logos, metrics or testimonials: the product is in pilot and nothing is invented.
+// No customer logos, metrics or testimonials: nothing is invented.
 
 import { ArrowRight, Check, FileSearch, Gavel, Landmark, Scale, ShieldCheck, Sparkles, TriangleAlert, Wallet } from "lucide-react";
 import { Atkinson_Hyperlegible } from "next/font/google";
@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { CedaLogo } from "@/components/CedaLogo";
-import { DEMO_EMAIL, DEMO_HREF, STAGES, STEPS } from "@/lib/landing";
+import { DEMO_EMAIL, DEMO_HREF, PRIVACY, PRIVACY_UPDATED, STAGES, STEPS } from "@/lib/landing";
 
 const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 
@@ -57,6 +57,32 @@ function Shot({ src, alt, priority = false }: { src: string; alt: string; priori
       <Image src={src} alt={alt} width={1920} height={1080} priority={priority} className="h-auto w-full" sizes="(min-width: 1024px) 900px, 100vw" />
     </div>
   );
+}
+
+const LINK = "font-bold text-[#376D58] hover:underline";
+
+/** Makes the contact email and the ICO's address in a notice line into links. */
+function withLinks(text: string) {
+  return text.split(/(\S+@\S+\.com|ico\.org\.uk)/).map((part, i) => {
+    if (part === DEMO_EMAIL || part === `${DEMO_EMAIL}.`) {
+      return (
+        <span key={i}>
+          <a href={`mailto:${DEMO_EMAIL}`} className={LINK}>
+            {DEMO_EMAIL}
+          </a>
+          {part.slice(DEMO_EMAIL.length)}
+        </span>
+      );
+    }
+    if (part === "ico.org.uk") {
+      return (
+        <a key={i} href="https://ico.org.uk" rel="noopener noreferrer" className={LINK}>
+          ico.org.uk
+        </a>
+      );
+    }
+    return part;
+  });
 }
 
 export function Landing() {
@@ -292,13 +318,42 @@ export function Landing() {
         </div>
       </section>
 
+      {/* Data protection notice */}
+      <section id="data-protection" className="scroll-mt-16 px-6 pb-24" aria-labelledby="data-protection-title">
+        <div className="mx-auto max-w-4xl rounded-2xl border border-[#C9D0D8] bg-white px-6 py-8 md:px-10">
+          <h2 id="data-protection-title" className="text-2xl font-bold tracking-tight text-[#0C2135]">
+            Data protection notice
+          </h2>
+          <dl className="mt-6 grid gap-x-8 gap-y-1 md:grid-cols-[190px_minmax(0,1fr)] md:gap-y-5">
+            {PRIVACY.map((item) => (
+              <div key={item.term} className="contents">
+                <dt className="pt-3 text-sm font-bold text-[#0C2135] md:pt-0">{item.term}</dt>
+                <dd className="flex flex-col gap-1.5 text-sm leading-relaxed text-[#3B4859]">
+                  {item.lines.map((line) => (
+                    <p key={line.text}>
+                      {line.label && <strong className="font-bold text-[#0C2135]">{line.label}: </strong>}
+                      {withLinks(line.text)}
+                    </p>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 text-xs text-[#677587]">Last updated {PRIVACY_UPDATED}.</p>
+        </div>
+      </section>
+
       <footer className="border-t border-[#E1E5EA] bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 md:flex-row md:items-center">
           <CedaLogo className="text-2xl" />
-          <p className="max-w-xl text-sm text-[#677587] md:ml-auto md:text-right">
-            Pilot product, shown with synthetic data. Outcomes are indicative only: not a lending decision, a mortgage offer or
-            advice.
-          </p>
+          <div className="flex flex-col gap-2 md:ml-auto md:items-end">
+            <a href="#data-protection" className="text-sm font-bold text-[#376D58] hover:underline">
+              Data protection
+            </a>
+            <p className="max-w-xl text-sm text-[#677587] md:text-right">
+              Screens shown use synthetic data. Outcomes are indicative only: not a lending decision, a mortgage offer or advice.
+            </p>
+          </div>
         </div>
       </footer>
     </div>

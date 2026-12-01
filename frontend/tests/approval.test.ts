@@ -10,6 +10,12 @@ import {
   packHref,
   REOPEN_EXPLANATION,
   statusActions,
+  canClose,
+  CLOSE_EXPLANATION,
+  closeBody,
+  CLOSURE_REASONS,
+  ERASE_AFTER_HOURS,
+  erasureDue,
 } from "@/lib/approval";
 import { caseSteps } from "@/lib/case-steps";
 import { approvalText } from "@/lib/profile";
@@ -26,11 +32,33 @@ const readiness: Readiness = {
 };
 
 describe("case status actions (decision V4)", () => {
-  it("offers the forward steps, going back, and reopening; never verifying or closing", () => {
+  it("offers closing on open cases, new evidence on verified ones and reopening closed ones; never verifying", () => {
     // Guided journey: no manual "collecting evidence" / "ready for approval" steps.
-    for (const s of ["draft", "collecting_evidence", "in_review", "closed"]) expect(statusActions(s)).toEqual([]);
-    expect(statusActions("verified")).toEqual([{ to: "collecting_evidence", label: "Add new evidence…", reopen: true }]);
+    for (const s of ["draft", "collecting_evidence", "in_review"]) {
+      expect(statusActions(s, "adviser")).toEqual([{ to: "closed", label: "Close case…", reopen: false, close: true }]);
+    }
+    expect(statusActions("verified", "firm_admin").map((a) => a.label)).toEqual(["Add new evidence…", "Close case…"]);
+    expect(statusActions("closed", "adviser")).toEqual([{ to: "collecting_evidence", label: "Reopen case…", reopen: true }]);
+    expect(statusActions("verified", "adviser").some((a) => a.to === "verified" as string)).toBe(false);
     expect(REOPEN_EXPLANATION).toContain("supersedes the current approval");
+  });
+
+  it("only advisers and firm admins can close or reopen", () => {
+    for (const role of ["case_administrator", "read_only", null, undefined]) {
+      expect(canClose(role)).toBe(false);
+      expect(statusActions("collecting_evidence", role)).toEqual([]);
+      expect(statusActions("closed", role)).toEqual([]);
+    }
+    expect(canClose("adviser")).toBe(true);
+  });
+
+  it("closing sends a reason, a note only when given, and warns about deletion 24 hours later", () => {
+    expect(closeBody("completed", "  ")).toEqual({ to_status: "closed", closure_reason: "completed" });
+    expect(closeBody("other", " Duplicate of BM-1 ")).toEqual({ to_status: "closed", closure_reason: "other", note: "Duplicate of BM-1" });
+    expect(CLOSURE_REASONS.map((r) => r.code)).toEqual(["completed", "not_proceeding", "declined_by_lender", "withdrawn_by_firm", "duplicate", "other"]);
+    expect(ERASE_AFTER_HOURS).toBe(24);
+    expect(CLOSE_EXPLANATION).toContain("permanently deletes it 24 hours later");
+    expect(erasureDue("2026-12-01T10:00:00Z").toISOString()).toBe("2026-12-02T10:00:00.000Z");
   });
 
   it("lets only advisers and firm admins see the approve button", () => {

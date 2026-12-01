@@ -12,7 +12,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 export const metadata: Metadata = {
   title: "Ceda | Pre-qualification and affordability agent",
-  description: "Mortgage evidence, verified and assessed. The broker decides. (Pilot, synthetic data only.)",
+  description: "The mortgage pre-qualification and affordability agent. Evidence verified and assessed; the broker decides.",
   robots: { index: false, follow: false },
 };
 

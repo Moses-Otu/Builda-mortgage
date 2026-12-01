@@ -50,10 +50,20 @@ fi
 unset MEIP_BOOTSTRAP_SUPERUSER_URL MEIP_OWNER_DB_PASSWORD MEIP_APP_DB_PASSWORD
 
 alembic upgrade head
+# Retention: when a period is set, erase closed cases once it has passed. Only this process
+# keeps the owner-role URL (erasure needs it); it runs here because only this container can
+# reach the document volume.
+owner_url="${MEIP_MIGRATIONS_DATABASE_URL:-}"
 # The API and worker run as the runtime role only; they don't need the owner credentials.
 unset MEIP_MIGRATIONS_DATABASE_URL
 
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT INT TERM
+if [[ -n "${MEIP_RETENTION_DAYS_AFTER_CLOSURE:-}" ]]; then
+  MEIP_MIGRATIONS_DATABASE_URL="${owner_url}" bash /app/retention-loop.sh &
+else
+  echo "retention: MEIP_RETENTION_DAYS_AFTER_CLOSURE is not set; closed cases are not erased automatically" >&2
+fi
+unset owner_url
 meip-worker &
 uvicorn meip.main:app --host 0.0.0.0 --port "${PORT:-8000}" --no-access-log --proxy-headers &
 wait -n

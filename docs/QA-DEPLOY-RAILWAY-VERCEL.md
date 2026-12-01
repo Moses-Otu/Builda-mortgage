@@ -61,6 +61,7 @@ Also get your OpenAI API key. Keep these out of chat, email and the repository.
    MEIP_AUTH_SIGNING_KEY_PEM=<the whole contents of meip-qa-key.pem>
    MEIP_DOCUMENTS_ENABLED=true
    MEIP_DOCUMENT_RETENTION_APPROVAL=QA demo only: synthetic documents, no real borrower data
+   MEIP_RETENTION_DAYS_AFTER_CLOSURE=1
    MEIP_BLOB_BACKEND=filesystem
    MEIP_BLOB_ROOT=/data/documents
    MEIP_EXTRACTION_PROVIDER=openai
@@ -149,3 +150,13 @@ PostgreSQL 17:
 - killing the worker stopped the container for a restart.
 
 **Not verified:** on Railway and Vercel themselves, or with a live OpenAI key.
+
+## Retention: closed cases are erased after 24 hours
+With `MEIP_RETENTION_DAYS_AFTER_CLOSURE=1` set, the container checks every 10 minutes
+(`MEIP_RETENTION_SWEEP_SECONDS`, default 600) and permanently erases cases closed more than
+one day ago: their rows, uploaded files and erasable audit details. Each erasure leaves one
+`case.erased` audit event, recorded as operator `retention-schedule`. The check runs inside the
+backend container (`scripts/retention-loop.sh`, started by `start-combined.sh`) because only
+that container can reach the document volume. Leave the variable unset to turn erasure off; the
+start log then says so. The web app tells brokers the same 24 hours (`ERASE_AFTER_HOURS` in
+`frontend/lib/approval.ts`): change both together.

@@ -57,3 +57,47 @@ export const STEPS: Step[] = [
     alt: "Two discrepancies flagged: a year-to-date mismatch and a salary near match",
   },
 ];
+
+/** The data protection notice (checked against the code on 1 Dec 2026: forms, tables, cookies,
+ * outside services, hosting regions and the retention job). Change it only with the facts. */
+export const PRIVACY_UPDATED = "1 December 2026";
+
+export type PrivacyItem = { term: string; lines: { label?: string; text: string }[] };
+
+export const PRIVACY: PrivacyItem[] = [
+  {
+    term: "Who we are",
+    lines: [{ text: `Ceda is run by JADA Squad. For any question or request about your data, email ${DEMO_EMAIL}.` }],
+  },
+  {
+    term: "What we collect",
+    lines: [
+      { label: "Your account", text: "your email, name and role, to sign you in and show who did what." },
+      { label: "Case details your firm enters", text: "applicants' names, dates of birth, employment, income and loan details, to assess the case." },
+      { label: "Documents you upload", text: "payslips and bank statements, and the figures read from them, to verify income." },
+      { label: "Notes and decisions", text: "what you write and decide on a case, with who did it and when, so every decision can be traced." },
+      { label: "Cookies", text: "two, to keep you signed in and remember your firm. No analytics or advertising cookies." },
+      { label: "If you email us", text: "your email and message, used only to reply." },
+    ],
+  },
+  {
+    term: "Who else handles it",
+    lines: [
+      {
+        text: "Our AI service provider reads uploaded documents in full. It also helps prepare the assessment, where applicants appear as labels such as \"Applicant 1\" rather than by name, though notes you write are passed on as written. It is based outside the UK and doesn't use your data to train its models. Our hosting providers run the site in London and keep the database and documents in the Netherlands. We don't sell or share your data with anyone else.",
+      },
+    ],
+  },
+  {
+    term: "How long we keep it",
+    lines: [
+      {
+        text: "A case is permanently deleted 24 hours after it is closed, with its documents, assessments and decisions; reopen it before then to keep it. Sign-ins expire after 8 hours. A record of who did what is kept, without names or figures.",
+      },
+    ],
+  },
+  {
+    term: "Your rights",
+    lines: [{ text: "You can ask to see, correct or delete your data by emailing us. You can also complain to the Information Commissioner's Office at ico.org.uk." }],
+  },
+];

@@ -28,6 +28,7 @@ import { get, postJson, uploadPdf } from "@/lib/api";
 import { currentDeclaredBasic } from "@/lib/checks";
 import { documentStatusView } from "@/lib/failures";
 import { caseStage, type JourneyStage, type StageKey, uploadTypeFor } from "@/lib/journey";
+import { erasureDue } from "@/lib/approval";
 import { caseStatusLabel, formatBytes, formatDateTime, purposeLabel } from "@/lib/labels";
 import { problemMessage } from "@/lib/problems";
 import type { Applicant, DocumentOut, IncomeSource, Observation } from "@/lib/types";
@@ -50,7 +51,7 @@ function CasePage({ caseId }: { caseId: string }) {
   const [documents, setDocuments] = useState<DocumentOut[]>([]);
   const [observations, setObservations] = useState<Observation[]>([]);
   // The case row itself: its live status and version (the ETag for status changes).
-  const [caseRow, setCaseRow] = useState<{ status: string; version: number } | null>(null);
+  const [caseRow, setCaseRow] = useState<{ status: string; version: number; status_changed_at: string } | null>(null);
   const [applicantId, setApplicantId] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -60,11 +61,11 @@ function CasePage({ caseId }: { caseId: string }) {
       get<IncomeSource[]>(`cases/${caseId}/financial/income-sources`),
       get<DocumentOut[]>(`cases/${caseId}/documents`),
       get<Observation[]>(`cases/${caseId}/financial/observations`),
-      get<{ status: string; version: number }>(`cases/${caseId}`),
+      get<{ status: string; version: number; status_changed_at: string }>(`cases/${caseId}`),
       reloadJourney(),
     ]);
     if (o.ok) setObservations(o.data);
-    if (c.ok) setCaseRow({ status: c.data.status, version: c.data.version });
+    if (c.ok) setCaseRow({ status: c.data.status, version: c.data.version, status_changed_at: c.data.status_changed_at });
     if (!a.ok) {
       setError(problemMessage(a.status, a.problem));
       return;
@@ -230,6 +231,12 @@ function CasePage({ caseId }: { caseId: string }) {
         </div>
       </div>
 
+      {caseRow?.status === "closed" && (
+        <Alert tone="warning" title="This case is closed" className="mb-4">
+          It will be permanently deleted after {formatDateTime(erasureDue(caseRow.status_changed_at).toISOString())}, together with
+          its documents, assessments and decisions. Reopen it before then to keep it.
+        </Alert>
+      )}
       <JourneyBar
         caseId={caseId}
         journey={journey}
