@@ -59,7 +59,9 @@ unset MEIP_MIGRATIONS_DATABASE_URL
 
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT INT TERM
 if [[ -n "${MEIP_RETENTION_DAYS_AFTER_CLOSURE:-}" ]]; then
-  MEIP_MIGRATIONS_DATABASE_URL="${owner_url}" bash /app/retention-loop.sh &
+  loop="$(dirname "${BASH_SOURCE[0]}")/retention-loop.sh"
+  [[ -f "${loop}" ]] || loop="$(dirname "${BASH_SOURCE[0]}")/scripts/retention-loop.sh"
+  MEIP_MIGRATIONS_DATABASE_URL="${owner_url}" bash "${loop}" &
 else
   echo "retention: MEIP_RETENTION_DAYS_AFTER_CLOSURE is not set; closed cases are not erased automatically" >&2
 fi
